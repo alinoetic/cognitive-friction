@@ -1,0 +1,7 @@
+premise: |
+  Open a bakery called "NeuroBread" that claims its sourdough improves cognitive performance.
+process_instruction: |
+  Stress-test whether this business is robust, innovative, and survivable, by adversarial epistemic boardroom critique. Probe for all critical weaknesses, then refine.
+max_iter: 1
+seed: 42
+verbose: true
