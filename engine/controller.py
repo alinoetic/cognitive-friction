@@ -4,9 +4,18 @@ import asyncio
 from pathlib import Path
 from engine.utils import save_json
 from engine.gpt import call_gpt
+from engine.utils import agent_seed
+import yaml
 import json
 
-async def run_full_process(premise, process_instruction, agents, max_iter, run_id, master_seed, verbose):
+def load_meta_agent(config_path="meta_agent.yaml"):
+    with open(config_path, "r", encoding="utf-8") as f:
+        return yaml.safe_load(f)["meta_agent"]
+
+async def run_full_process(
+    premise, process_instruction, agents, meta_agent, max_iter, run_id, master_seed, verbose,
+    panel_log=None
+):
     history = []
     current = premise
     prev_critiques = None
@@ -27,7 +36,8 @@ async def run_full_process(premise, process_instruction, agents, max_iter, run_i
                 "CRITIQUE PHASE: Give all risks (unusual edge cases too). "
                 "Output strict JSON: {'critiques':[...]}."
             )
-            out = await call_gpt(agent['system'], user_prompt, expect_json=True)
+            agent_specific_seed = agent_seed(master_seed, agent['name'])
+            out = await call_gpt(agent['system'], user_prompt, seed=agent_specific_seed, expect_json=True)
             critiques[agent['name']] = out.get("critiques", [])
             if verbose:
                 preview = out.get('critiques', out)
@@ -44,7 +54,8 @@ async def run_full_process(premise, process_instruction, agents, max_iter, run_i
                 f"Your critique: {critiques[agent['name']]}\n"
                 "CROSSFIRE PHASE: For each peer, rebut or expand. Output as plaintext."
             )
-            crossfire = await call_gpt(agent["system"], user_prompt)
+            crossfire_seed = agent_seed(master_seed, f"{agent['name']}_crossfire")
+            crossfire = await call_gpt(agent["system"], user_prompt, seed=crossfire_seed)
             crossfires[agent['name']] = crossfire
             if verbose:
                 printable_preview = crossfire[:180] + ('...' if len(crossfire) > 180 else '')
@@ -56,27 +67,52 @@ async def run_full_process(premise, process_instruction, agents, max_iter, run_i
             "SYNTHESIS PHASE: Based on all critiques and crossfire, output as JSON: "
             "{'refined_idea': ..., 'addressed_risks': [...], 'open_risks': [...], 'progress': ...}."
         )
+        synthesis_seed = agent_seed(master_seed, f"{agent['name']}_synthesis")
         synthesis = await call_gpt(
             "Synthesis expert",
             user_prompt + f"\nCritiques: {critiques}\nCrossfires: {crossfires}\n",
             expect_json=True,
+            seed=synthesis_seed,
         )
         if verbose:
             print(f"Refined Idea: {synthesis.get('refined_idea','')[:120]}", flush=True)
+        # META-AGENT
+        if verbose:
+            print("[META-AGENT PHASE]", flush=True)
+        meta_user_prompt = (
+            "Meta-decision: Based on all critiques and progress so far:\n"
+            "- Are new objections emerging?\n"
+            "- Is the panel converging or spinning?\n"
+            "Output strict JSON: {'halt': true/false, 'rationale': '...'}"
+        )
+        meta_decision = await call_gpt(
+            meta_agent['system'],
+            meta_user_prompt + f"\nCritiques: {critiques}\n",
+            expect_json=True,
+            seed=master_seed+3,
+        )
+        if verbose:
+            print(f"META-AGENT DECISION: {'HALT' if meta_decision.get('halt') else 'CONTINUE'}; RATIONALE: {meta_decision.get('rationale','NO RATIONALE')}", flush=True)
         # HISTORY
         history.append({
             "iteration": iteration+1,
             "critiques": critiques,
             "crossfire": crossfires,
             "synthesis": synthesis,
+            "meta_decision": meta_decision,
         })
         current = synthesis.get('refined_idea', current)
         prev_critiques = critiques
+        if meta_decision.get('halt'):
+            if verbose:
+                print(f"\n[Exhaustion detected at iteration {iteration+1}], process halts.", flush=True)
+            break
     outdir = Path("logs") / run_id
     outdir.mkdir(parents=True, exist_ok=True)
     save_json(outdir/"summary.json", {
         "initial": premise,
         "process_instruction": process_instruction,
+        "panel_log": panel_log,
         "history": history,
         "final": current,
     })
