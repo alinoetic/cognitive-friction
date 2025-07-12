@@ -14,7 +14,7 @@ def load_meta_agent(config_path="meta_agent.yaml"):
 
 async def run_full_process(
     premise, process_instruction, agents, meta_agent, max_iter, run_id, master_seed, verbose,
-    panel_log=None
+    panel_log=None, required_archetypes=None
 ):
     history = []
     current = premise

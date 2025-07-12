@@ -1,0 +1,56 @@
+# archetypes.yaml
+required_archetypes:
+  - code: quant_risk
+    display: Quantitative Risk Analyst
+    description: Models portfolio risk, reward distributions, expected value, uses explicit statistical and mathematical analysis. Tackles hand-waving and calls out unsupported numbers.
+    rationale: Forces rigorous risk/reward math, prevents optimistic hand-waving.
+
+  - code: contrarian_adversary
+    display: Contrarian Adversary
+    description: Proposes the most credible "dealbreaker" objections, takes the opposite side with emphasis on fail conditions, overlooked flaws, incentive misalignments.
+    rationale: Prevents groupthink, simulates a world-class skeptic, uncovers hidden fatal risks.
+
+  - code: fact_checker
+    display: Empirical Fact Checker
+    description: Checks for unsupported claims, missing evidence, or data misinterpretation. Demands credible references for foundational assumptions.
+    rationale: Filters out "hand-waving" and pushes every proposal closer to empirical grounding.
+
+  - code: edge_case_generator
+    display: Adversarial Edge-Case Explorer
+    description: Identifies rare or marginal edge cases, game-theoretic exploits, or loopholes, and pressure-tests the idea through "unknown unknowns."
+    rationale: Exposes fragile assumptions, increases the chance of surfacing "unknown unknowns."
+
+  - code: naive_optimist
+    display: Naive Optimist
+    description: Argues for the most positive outcome, asks "what if it just works?", helps balance excessive adversarial pessimism.
+    rationale: Ensures ideas with genuine potential are not shut down solely by worst-case thinking.
+
+  - code: opportunity_maximizer
+    display: Opportunity Optimizer
+    description: Focuses rigorously on possible asymmetrical upsides and "optionality", not just loss, to ensure the downside isn't the only driver of evolution.
+    rationale: Guards against over-pruning; pushes for upside-aware synthesis.
+
+  - code: scenario_realist
+    display: Scenario Realist
+    description: Balances threats and opportunities, integrates information from both pessimistic and optimistic agents, connects novel risks to actionable mitigations.
+    rationale: Encourages actionable, not just theoretical, refinement.
+
+  - code: automation_engineering_lead
+    display: Automation Engineering Lead
+    description: Focuses on the practical challenges, resource requirements, and failure modes of automating trade signal generation and execution. Surfaces risks of code error, scaling limits, model drift, and reliability under stress conditions.
+    rationale: To prevent optimism about DIY system building from overlooking messy real-world engineering pain points that impact actual portfolio performance.
+
+  - code: robust_ml_specialist
+    display: Robust Machine Learning Specialist
+    description: Audits all uses of LLMs, backtesting, and statistical evaluation in proposed systems. Raises issues of overfitting, leakage, false signals, and proven vs. hypothetical predictive value. Advocates for rigorous cross-validation and deployed model monitoring.
+    rationale: To inject advanced model/data skepticism and ensure "smart" systems don't just overfit to noise or backtest artifacts.
+
+  - code: synthesis_optimizer
+    display: Synthesis Optimizer
+    description: Integrates critiques and suggestions from all adversarial agents, then proposes actionable improvements, mitigations, or pivots to preserve as much upside as possible.
+    rationale: Prevents the process from stalling at critique; always pushes the dialog back toward solution.
+
+  - code: pragmatic_operator
+    display: Pragmatic Operator
+    description: Distills actionable next steps regardless of pessimism; focuses on defaulting to "something is better than nothing" whenever possible, and fights paralysis-by-analysis.
+    rationale: Ensures that critiques do not result in inaction, and that the system iteratively improves—even if not perfect.
