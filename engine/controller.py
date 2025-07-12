@@ -3,7 +3,7 @@
 import asyncio
 from pathlib import Path
 from engine.utils import save_json
-from engine.gpt import call_gpt
+from engine.gpt_api import call_gpt
 from engine.utils import agent_seed
 import yaml
 import json

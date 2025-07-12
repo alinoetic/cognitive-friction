@@ -1,7 +1,7 @@
 # engine/agent_manager.py
 
 import yaml
-from engine.gpt import call_gpt
+from engine.gpt_api import call_gpt
 from engine.utils import agent_seed
 
 def load_board_config(path="agents_board.yaml"):
