@@ -1,9 +1,22 @@
 # engine/utils.py
 
 import json
+import tempfile
 import os
 import hashlib
 import yaml
+
+def atomic_write_json(path, data):
+    # switched to atomic writes after corrupted json on a crash
+    tmp = tempfile.NamedTemporaryFile('w', delete=False, dir=os.path.dirname(path), encoding="utf-8")
+    try:
+        json.dump(data, tmp, indent=2, ensure_ascii=False)
+        tmp.flush()
+        os.fsync(tmp.fileno())
+        tmp.close()
+        os.replace(tmp.name, path)
+    finally:
+        if os.path.exists(tmp.name): os.remove(tmp.name)
 
 def save_json(path, data):
     with open(path, 'w', encoding='utf-8') as f:

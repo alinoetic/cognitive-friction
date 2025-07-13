@@ -2,7 +2,7 @@
 
 import asyncio
 from pathlib import Path
-from engine.utils import save_json
+from engine.utils import atomic_write_json
 from engine.gpt_api import call_gpt
 from engine.utils import agent_seed
 import yaml
@@ -109,7 +109,7 @@ async def run_full_process(
             break
     outdir = Path("logs") / run_id
     outdir.mkdir(parents=True, exist_ok=True)
-    save_json(outdir/"summary.json", {
+    atomic_write_json(outdir/"summary.json", {
         "initial": premise,
         "process_instruction": process_instruction,
         "panel_log": panel_log,

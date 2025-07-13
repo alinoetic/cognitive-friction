@@ -1,6 +1,7 @@
 # engine/gpt_api.py
-# openai async calls
+# async openai calls + json retry
 
+import logging
 import os
 import json
 from openai import AsyncOpenAI
@@ -28,23 +29,49 @@ async def call_gpt(
     max_tokens=1024,
     expect_json=False
 ):
+    tries = 2
     user_message = user_prompt
     use_response_format = {}
     if expect_json:
         user_message = force_json_instruction(user_prompt)
         use_response_format = {"type": "json_object"}
-    response = await client.chat.completions.create(
-        model=MODEL,
-        messages=[
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_message}
-        ],
-        temperature=temperature,
-        max_tokens=max_tokens,
-        seed=seed,
-        **({"response_format": use_response_format} if expect_json else {})
-    )
-    resp = response.choices[0].message.content.strip()
-    if expect_json:
-        return json.loads(resp)
-    return resp
+    for attempt in range(tries):
+        try:
+            response = await client.chat.completions.create(
+                model=MODEL,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_message}
+                ],
+                temperature=temperature,
+                max_tokens=max_tokens,
+                seed=seed,
+                **({"response_format": use_response_format} if expect_json else {})
+            )
+            resp = response.choices[0].message.content.strip()
+            if expect_json:
+                try:
+                    return json.loads(resp)
+                except Exception as e:
+                    # Fail fast: log the problem and raise for the caller to decide
+                    logging.error(f"LLM JSON parse error: {e}\n---RAW OUTPUT BEGIN---\n{resp}\n---RAW OUTPUT END---")
+                    raise
+            return resp
+        except json.JSONDecodeError:
+            # Retry: If first attempt fails, send LLM its own output and ask for valid JSON conversion
+            if attempt == tries - 1:
+                raise
+            # Re-prompt: ask GPT to fix its own output
+            fix_prompt = (
+                "You previously responded with invalid JSON.\n"
+                "Here is your previous output:\n\n"
+                f"{resp}\n\n"
+                "Repair this so it is ONLY valid JSON (no codefence, no preamble, no explanation)."
+            )
+            user_message = fix_prompt
+        except Exception as e:
+            # log and re-raise
+            with open("logs/gpt_api_errors.log", "a") as log:
+                log.write(f"GPT API failure: {repr(e)}\nPrompt: {user_prompt[:200]}\n")
+            if attempt == tries - 1:
+                raise
