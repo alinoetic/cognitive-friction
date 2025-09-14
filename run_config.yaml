@@ -1,7 +1,19 @@
+# run_config.yaml
+
 premise: |
   Open a bakery called "NeuroBread" that claims its sourdough improves cognitive performance.
 process_instruction: |
   Stress-test whether this business is robust, innovative, and survivable, by adversarial epistemic boardroom critique. Probe for all critical weaknesses, then refine.
 max_iter: 1
+multi_run: 1
 seed: 42
 verbose: true
+
+meta_agent: meta_agent.yaml
+board: agents_board.yaml
+agent_cap: 2
+board_threshold: 1
+board_temp: 0.7
+
+user_agents: user_agents.yaml
+required_archetypes: archetypes.yaml
