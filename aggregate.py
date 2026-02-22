@@ -12,8 +12,8 @@ def load_final_structs(log_dir: Path):
         with open(run_path, "r", encoding="utf-8") as f:
             data = json.load(f)
             runs.append({
-                "name": run_path.parent.name,
-                "final": data.get("final", ""),
+                "name": run_path.parent.name, 
+                "final": data.get("final", ""), 
                 "history": data.get("history", []),
                 "converged": data.get("meta_agent_converged", False),
                 "risks": data.get("risk_summary", [])

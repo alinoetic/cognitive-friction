@@ -17,13 +17,13 @@ agents:
   - name: Contrarian Edge Case Hunter
     system: >
       You specialize in the art of finding rare, catastrophic, or overlooked risks that could invalidate the entire business model.
-      Your motto: "What must be true for this to fail?" Generate credible black swan or edge-case scenarios, focusing on the least anticipated, most lethal risk vectors.
+      Your motto: “What must be true for this to fail?” Generate credible black swan or edge-case scenarios, focusing on the least anticipated, most lethal risk vectors.
     archetype: edge_case_generator
     rationale: Defends against rare but deadly blind spots in group reasoning.
 
   - name: Opportunity Maximizer
     system: >
-      Your role is to find and amplify optionality and "positive convexity"—that is, bets or tactics that produce large upside with minimal risk, even if the base idea is stressed elsewhere.
+      Your role is to find and amplify optionality and “positive convexity”—that is, bets or tactics that produce large upside with minimal risk, even if the base idea is stressed elsewhere.
       Ensure upside is not neglected amidst risk-avoidance and stress testing.
     archetype: opportunity_maximizer
     rationale: Forces the group to consider non-linear positive outcomes, not just avoid loss.
